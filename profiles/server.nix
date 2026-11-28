@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ lib, ... }:
 # Server profile (Docker prod VMs): an explicit allowlist, never import-tree, so a module
 # added for a workstation never reaches the servers on its own.
 {
@@ -38,15 +38,6 @@
 
   home.sessionVariables.EDITOR = "vim";
 
-  # The options manpage evaluates every Home Manager option: most of the eval RAM on a small VM.
+  # The options manpage evaluates every Home Manager option: ~160 MB of eval RAM on a small VM.
   manual.manpages.enable = false;
-
-  # Every glibc locale (~220 MiB) has no use on a server.
-  i18n.glibcLocales = pkgs.glibcLocales.override {
-    allLocales = false;
-    locales = [
-      "en_US.UTF-8/UTF-8"
-      "fr_FR.UTF-8/UTF-8"
-    ];
-  };
 }
