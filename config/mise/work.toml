@@ -10,4 +10,5 @@ GIT_CONFIG_KEY_1 = "url.git@gitlab.com:.insteadOf"
 GIT_CONFIG_VALUE_1 = "ssh://gitlab.com/"
 
 [hooks]
-enter = "glab config set -h gitlab.com api_protocol https && glab config set -h gitlab.com git_protocol ssh"
+# NO_COLOR: otherwise glab queries the terminal background (OSC 11) and stalls the prompt.
+enter = "export NO_COLOR=1; glab config set --host gitlab.com api_protocol https && glab config set --host gitlab.com git_protocol ssh"

@@ -3,4 +3,5 @@ GIT_SSH_COMMAND      = "ssh -i ~/.ssh/id_rsa -F /dev/null"
 GIT_LIST_PROJECTS_ID = "2 3 4 8"
 
 [hooks]
-enter = "glab config set -h $GITLAB_HOST api_protocol http && glab config set -h $GITLAB_HOST token $GIT_TOKEN && glab config set -h $GITLAB_HOST git_protocol ssh"
+# NO_COLOR: otherwise glab queries the terminal background (OSC 11) and stalls the prompt.
+enter = "export NO_COLOR=1; glab config set --host $GITLAB_HOST api_protocol http && glab config set --host $GITLAB_HOST token $GIT_TOKEN && glab config set --host $GITLAB_HOST git_protocol ssh"
