@@ -7,10 +7,8 @@
     lazydocker
   ];
 
-  programs.docker-cli = {
-    enable = true;
-    configDir = "${config.xdg.configHome}/docker";
-  };
+  # Not programs.docker-cli: it pins config.json read-only, which breaks `docker login`.
+  home.sessionVariables.DOCKER_CONFIG = "${config.xdg.configHome}/docker";
 
   programs.zsh.shellAliases = {
     d = "docker";
