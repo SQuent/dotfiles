@@ -74,7 +74,7 @@ mise_packages:
 - description: Fort Knox for your secrets
   in_linux: 'yes'
   in_mac: 'yes'
-  name: fnox
+  name: github:jdx/fnox
 - description: CLI for interacting with the Bitwarden Secrets Manager
   in_linux: 'yes'
   in_mac: 'yes'

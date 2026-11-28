@@ -15,7 +15,7 @@ pre-commit                = "4.6.2"
 tflint                    = "0.64.0"
 act                       = "0.2.89"
 glab                      = "1.119.0"
-fnox                      = "1.36.0"
+"github:jdx/fnox"          = "1.36.0"
 bitwarden-secrets-manager = "2.1.0"
 rclone                    = "1.75.1"
 terraform-docs            = "0.24.0"
@@ -28,6 +28,7 @@ terraform-docs            = "0.24.0"
 # need an entry here
 [_.descriptions]
 golang                    = "Go programming language"
+"github:jdx/fnox"          = "Fort Knox for your secrets"
 
 [settings]
 experimental = true

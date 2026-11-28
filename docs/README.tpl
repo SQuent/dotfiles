@@ -171,6 +171,7 @@ export BWS_PROJECT_ID=
 
 #### Secret Management with fnox
 [**fnox**](https://fnox.jdx.dev/) reads secrets from BWS and injects them as environment variables ([`home/env/fnox.nix`](home/env/fnox.nix), [`config/fnox/`](config/fnox)).
+fnox and `bws` are mise tools: the shell runs them through `mise exec` and loads the secrets before mise activates, so mise hooks already see them.
 
 #### SSH Keys Management
 SSH keys and config are stored in BWS as `SSH_<filename>` secrets:

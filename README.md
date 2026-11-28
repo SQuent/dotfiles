@@ -171,6 +171,7 @@ export BWS_PROJECT_ID=
 
 #### Secret Management with fnox
 [**fnox**](https://fnox.jdx.dev/) reads secrets from BWS and injects them as environment variables ([`home/env/fnox.nix`](home/env/fnox.nix), [`config/fnox/`](config/fnox)).
+fnox and `bws` are mise tools: the shell runs them through `mise exec` and loads the secrets before mise activates, so mise hooks already see them.
 
 #### SSH Keys Management
 SSH keys and config are stored in BWS as `SSH_<filename>` secrets:
@@ -361,7 +362,7 @@ Dropbox functions (defined in [`config/zsh/functions.zsh`](config/zsh/functions.
 | tflint       | A Pluggable Terraform Linter                | ✔️ | ✔️ |
 | act       | Run your GitHub Actions locally                | ✔️ | ✔️ |
 | glab       | gitlab cli                | ✔️ | ✔️ |
-| fnox       | Fort Knox for your secrets                | ✔️ | ✔️ |
+| github:jdx/fnox       | Fort Knox for your secrets                | ✔️ | ✔️ |
 | bitwarden-secrets-manager       | CLI for interacting with the Bitwarden Secrets Manager                | ✔️ | ✔️ |
 | rclone       | "rsync for cloud storage" - Google Drive, S3, Dropbox, Backblaze B2, One Drive, Swift, Hubic, Wasabi, Google Cloud Storage, Yandex Files                | ✔️ | ✔️ |
 | terraform-docs       | Generate documentation from Terraform modules in various output formats                | ✔️ | ✔️ |
