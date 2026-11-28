@@ -123,7 +123,7 @@ docker run -it dotfiles
 - [`zsh-syntax-highlighting`](https://github.com/zsh-users/zsh-syntax-highlighting), [`zsh-autosuggestions`](https://github.com/zsh-users/zsh-autosuggestions) — native Home Manager toggles (`programs.zsh.syntaxHighlighting`/`autosuggestion.enable`).
 - [`zsh-completions`](https://github.com/zsh-users/zsh-completions)
 - [`alias-tips`](https://github.com/djui/alias-tips) — via `programs.zsh.antidote.plugins`.
-- [`kube-aliases`](https://github.com/Dbz/kube-aliases) ([`home/dev/kubernetes.nix`](home/dev/kubernetes.nix)) — fetched via `programs.zsh.plugins`.
+- [`kube-aliases`](https://github.com/Dbz/kube-aliases) ([`home/dev/kubernetes.nix`](home/dev/kubernetes.nix)) — sourced through the `dotfiles.zshInit` DAG, after mise (it runs `kubectl completion` on load).
 - [`nix-zsh-completions`](https://github.com/nix-community/nix-zsh-completions) — not configured explicitly: Home Manager adds it automatically to `home.packages` whenever `programs.zsh.enableCompletion` is set (which it is here).
 
 #### Machine-Local Config (not tracked)
