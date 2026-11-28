@@ -9,7 +9,7 @@
       fontconfig
       wget
       jq
-      yq
+      yq-go
       ripgrep
       scc
       sd

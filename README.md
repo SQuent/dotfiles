@@ -336,7 +336,7 @@ Dropbox functions (defined in [`config/zsh/functions.zsh`](config/zsh/functions.
 | wallpaper-pick       | No description                | ✔️ | ✔️ |
 | wget       | Tool for retrieving files using HTTP, HTTPS, and FTP                | ✔️ | ✔️ |
 | yazi       | Blazing fast terminal file manager written in Rust, based on async I/O                | ✔️ | ✔️ |
-| yq       | Command-line YAML/XML/TOML processor - jq wrapper for YAML, XML, TOML documents                | ✔️ | ✔️ |
+| yq-go       | Portable command-line YAML processor                | ✔️ | ✔️ |
 | zoxide       | Fast cd command that learns your habits                | ✔️ | ✔️ |
 | zsh       | Z shell                | ✔️ | ✔️ |
 

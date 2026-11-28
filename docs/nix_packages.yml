@@ -261,11 +261,10 @@ nix_packages:
   in_linux: 'yes'
   in_mac: 'yes'
   name: yazi
-- description: Command-line YAML/XML/TOML processor - jq wrapper for YAML, XML, TOML
-    documents
+- description: Portable command-line YAML processor
   in_linux: 'yes'
   in_mac: 'yes'
-  name: yq
+  name: yq-go
 - description: Fast cd command that learns your habits
   in_linux: 'yes'
   in_mac: 'yes'
