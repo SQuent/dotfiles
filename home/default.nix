@@ -1,4 +1,9 @@
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
 
 let
   # Impure by design: resolved at activation time so this
@@ -24,6 +29,31 @@ in
       Absolute path to this checkout on the target machine. Single source of
       truth for every module that needs to point back at the repo
       (hm-switch, the hm* aliases, theme-pick/wallpaper-pick).
+    '';
+  };
+
+  options.dotfiles.profile = lib.mkOption {
+    type = lib.types.enum [
+      "full"
+      "server"
+    ];
+    default = "full";
+    description = ''
+      Profile this generation is built from: full (every module under home/) or
+      server (the allowlist in profiles/server.nix).
+    '';
+  };
+
+  options.dotfiles.flakeConfig = lib.mkOption {
+    type = lib.types.str;
+    readOnly = true;
+    default =
+      let
+        inherit (pkgs.stdenv.hostPlatform) system;
+      in
+      if config.dotfiles.profile == "full" then system else "${system}-${config.dotfiles.profile}";
+    description = ''
+      This generation's homeConfigurations entry, rebuilt by hm-switch and the hm* aliases.
     '';
   };
 

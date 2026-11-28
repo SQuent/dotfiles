@@ -1,10 +1,9 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 # Aliases for driving this flake (build/activate/rollback/update) through nh,
 # plus scheduled cleanup of old generations.
 let
-  inherit (config.dotfiles) path;
-  system = pkgs.stdenv.hostPlatform.system;
-  flakeRef = "${path}#${system}";
+  inherit (config.dotfiles) path flakeConfig;
+  flakeRef = "${path}#${flakeConfig}";
 in
 {
   programs.nh = {
@@ -28,7 +27,7 @@ in
     # Update every flake input's lock, then build + activate.
     hmsu = "hm-switch --update";
     # Build only.
-    hmb = "nh home build ${path} -c ${system} --impure";
+    hmb = "nh home build ${path} -c ${flakeConfig} --impure";
     # Roll back to the previous generation (nh has no home rollback).
     hmrb = "home-manager switch --rollback --impure";
     # List generations.

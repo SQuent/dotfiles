@@ -116,7 +116,7 @@
         myip = "curl icanhazip.com";
         cheat = "curl cheat.sh/";
 
-        dotfiles = "${config.dotfiles.path}/install";
+        dotfiles = "${config.dotfiles.path}/install --profile ${config.dotfiles.profile}";
         dots = "dotfiles";
       };
 

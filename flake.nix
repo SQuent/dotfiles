@@ -38,7 +38,7 @@
     let
       inherit (nixpkgs) lib;
 
-      # homeConfigurations are keyed by system only (not username/hostname);
+      # homeConfigurations are keyed by system and profile (not username/hostname);
       # home/default.nix resolves username/homeDirectory impurely at
       # activation time so one flake works across machines/users.
       systems = [
@@ -53,21 +53,30 @@
       forEachSystem = f: lib.mapAttrs (_: pkgs: f pkgs) pkgsBySystem;
 
       mkHome =
-        system: pkgs:
+        system: pkgs: modules:
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           extraSpecialArgs = {
             paletteGenerator = stylix.packages.${system}.palette-generator;
           };
-          modules = [
-            lazyvim.homeManagerModules.default
-            stylix.homeModules.stylix
-            (import-tree ./home)
-          ];
+          modules = [ stylix.homeModules.stylix ] ++ modules;
         };
+
+      linuxPkgs = lib.filterAttrs (system: _: lib.hasSuffix "-linux" system) pkgsBySystem;
     in
     {
-      homeConfigurations = lib.mapAttrs mkHome pkgsBySystem;
+      # <system>: every module under home/. <system>-server: the profiles/server.nix allowlist.
+      homeConfigurations =
+        lib.mapAttrs (
+          system: pkgs:
+          mkHome system pkgs [
+            lazyvim.homeManagerModules.default
+            (import-tree ./home)
+          ]
+        ) pkgsBySystem
+        // lib.mapAttrs' (
+          system: pkgs: lib.nameValuePair "${system}-server" (mkHome system pkgs [ ./profiles/server.nix ])
+        ) linuxPkgs;
 
       # `nix fmt` support, via nixfmt-tree (treefmt wrapper so it can format
       # the whole repo in one invocation).

@@ -6,12 +6,26 @@ BASEDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOGFILE="${BASEDIR}/install.log"
 START_TIME=$(date +%s)
 NIX_EXPERIMENTAL_FLAGS=(--extra-experimental-features "nix-command flakes")
+PROFILE="full"
 
 log() {
     echo "$1" | tee -a "$LOGFILE"
 }
 
 cd "${BASEDIR}"
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --profile)
+            PROFILE="${2:-}"
+            shift 2 || { log "--profile needs a value (full or server)"; exit 1; }
+            ;;
+        *)
+            log "Unknown argument: $1 (usage: ./install [--profile full|server])"
+            exit 1
+            ;;
+    esac
+done
 
 OS="$(uname -s)"
 ARCH="$(uname -m)"
@@ -33,7 +47,23 @@ case "${OS}-${ARCH}" in
         exit 1
         ;;
 esac
-log "Target home-manager configuration: .#${SYSTEM}"
+case "${PROFILE}" in
+    full)
+        CONFIG="${SYSTEM}"
+        ;;
+    server)
+        if [[ "${OS}" != "Linux" ]]; then
+            log "The server profile is Linux only."
+            exit 1
+        fi
+        CONFIG="${SYSTEM}-server"
+        ;;
+    *)
+        log "Unknown profile: ${PROFILE} (full or server)"
+        exit 1
+        ;;
+esac
+log "Target home-manager configuration: .#${CONFIG}"
 
 if ! command -v nix &>/dev/null; then
     log "Nix not found. Installing via the Determinate Systems installer..."
@@ -66,25 +96,28 @@ if ! command -v nix &>/dev/null; then
 fi
 
 
-git config --global --add safe.directory "${BASEDIR}"
+if ! git config --global --get-all safe.directory | grep -qxF "${BASEDIR}"; then
+    git config --global --add safe.directory "${BASEDIR}"
+fi
 
-# Push over SSH rather than https, so a clone from the public URL still lets
+# Workstations push over SSH rather than https, so a clone from the public URL still lets
 # you commit back. Derived from the existing remote instead of hardcoding the
 # repo, and a no-op if origin is already SSH (or absent, as in a container).
 ORIGIN_URL="$(git -C "${BASEDIR}" remote get-url origin 2>/dev/null || true)"
-if [[ "${ORIGIN_URL}" == https://github.com/* ]]; then
+if [[ "${PROFILE}" == "full" && "${ORIGIN_URL}" == https://github.com/* ]]; then
     SSH_URL="git@github.com:${ORIGIN_URL#https://github.com/}"
     [[ "${SSH_URL}" == *.git ]] || SSH_URL="${SSH_URL}.git"
     log "Switching origin to SSH: ${SSH_URL}"
     git -C "${BASEDIR}" remote set-url origin "${SSH_URL}"
 fi
 
-log "Running home-manager switch for .#${SYSTEM}..."
-nix "${NIX_EXPERIMENTAL_FLAGS[@]}" run .#home-manager -- switch --flake ".#${SYSTEM}" --impure 2>&1 | tee -a "$LOGFILE"
+log "Running home-manager switch for .#${CONFIG}..."
+nix "${NIX_EXPERIMENTAL_FLAGS[@]}" run .#home-manager -- switch --flake ".#${CONFIG}" --impure 2>&1 | tee -a "$LOGFILE"
 log "home-manager switch done."
 
 
-if [[ "${OS}" == "Linux" && "$(id -u)" -ne 0 && ! -f /.dockerenv ]]; then
+# Servers keep their login shell and sudo policy: both belong to the machine, not to the dotfiles.
+if [[ "${PROFILE}" == "full" && "${OS}" == "Linux" && "$(id -u)" -ne 0 && ! -f /.dockerenv ]]; then
     ZSH_BIN="$HOME/.nix-profile/bin/zsh"
     CURRENT_USER="$(whoami)"
 

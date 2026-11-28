@@ -1,0 +1,4 @@
+# Server profile: only what fnox needs. Keep the versions in step with global.toml.
+[tools]
+"github:jdx/fnox"         = "1.36.0"
+bitwarden-secrets-manager = "2.1.0"

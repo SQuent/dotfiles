@@ -8,9 +8,6 @@
       gnupg
       fontconfig
       wget
-      jq
-      yq-go
-      ripgrep
       scc
       sd
 

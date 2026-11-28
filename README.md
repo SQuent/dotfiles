@@ -37,6 +37,11 @@ Most Home Manager setups are tied to specific machine. I wanted this dotfiles to
 It support the OS/arch (`aarch64-darwin` / `x86_64-linux` / `aarch64-linux`).
 So instead of hardcoding who I am and where my home is, the flake figures it out by itself (with --impure).
 
+### Profiles
+
+- **full** (`.#<system>`): every module under `home/`, auto-imported.
+- **server** (`.#<system>-server`, Linux only): the explicit allowlist in [`profiles/server.nix`](profiles/server.nix), for the homelab's Docker servers. A new module never reaches the servers until it is added there. Same for secrets and mise tools: [`config/fnox/server.toml`](config/fnox/server.toml) and [`config/mise/server.toml`](config/mise/server.toml) replace the global ones. No `git/<context>/` trees, no chsh or sudoers change: the login shell and sudo policy stay the machine's.
+
 ---
 
 ## Getting Started
@@ -45,7 +50,7 @@ So instead of hardcoding who I am and where my home is, the flake figures it out
 ```bash
 git clone https://github.com/SQuent/dotfiles.git && cd dotfiles && ./install
 ```
-[`./install`](install)
+[`./install`](install) (`./install --profile server` on a server).
 
 ### Updating
 
@@ -90,7 +95,7 @@ docker run -it dotfiles
 ├── flake.lock         — pinned revisions
 ├── home/              — one module per program (packages + config + aliases colocated),
 │   │                     every file auto-imported by import-tree, no list to maintain
-│   ├── default.nix    — entrypoint: username/homeDirectory + the `dotfiles.path` option
+│   ├── default.nix    — entrypoint: username/homeDirectory + the `dotfiles.path`/`dotfiles.profile` options
 │   ├── dirs.nix       — directories 
 │   ├── hm-switch.nix  — the `hm-switch` binary (rebuild + activate)
 │   ├── home-manager.nix — aliases for driving this flake
@@ -100,6 +105,8 @@ docker run -it dotfiles
 │   ├── dev/
 │   ├── env/
 │   └── theme/
+├── profiles/
+│   └── server.nix     — the server profile: an explicit module allowlist
 ├── wallpapers/ 
 │
 └── config/            — native config files sourced by a home/*.nix module
@@ -182,7 +189,7 @@ load_ssh_keys   # fetches all SSH_* secrets from BWS → ~/.ssh/
 ---
 
 ### Multi-Git Management
-Multiple Git identities (github, gitlab, work, nas), routed via [**fnox**](https://fnox.jdx.dev/) + [**mise**](https://mise.jdx.dev/) directory config. Each `git/<context>/` gets a `fnox.toml` + `mise.toml` from [`home/env/fnox.nix`](home/env/fnox.nix)/[`home/env/mise.nix`](home/env/mise.nix):
+Multiple Git identities (github, gitlab, work, nas), routed via [**fnox**](https://fnox.jdx.dev/) + [**mise**](https://mise.jdx.dev/) directory config. Each `git/<context>/` gets a `fnox.toml` + `mise.toml` from [`home/env/git-contexts.nix`](home/env/git-contexts.nix):
 
 ```
 git
@@ -271,100 +278,100 @@ Dropbox functions (defined in [`config/zsh/functions.zsh`](config/zsh/functions.
 
 ### Nix Packages (`home.packages`, via Home Manager)
 
-| Package Name      | Description                                                  | Linux | macOS |
-|-------------------|--------------------------------------------------------------|-------|-------|
-| antidote       | Zsh plugin manager made from the ground up thinking about performance                | ✔️ | ✔️ |
-| asciiquarium       | Enjoy the mysteries of the sea from the safety of your own terminal                | ✔️ | ✔️ |
-| bat       | Cat(1) clone with syntax highlighting and Git integration                | ✔️ | ✔️ |
-| btop       | Monitor of resources                | ✔️ | ✔️ |
-| cbonsai       | Grow bonsai trees in your terminal                | ✔️ | ✔️ |
-| cmatrix       | Simulates the falling characters theme from The Matrix movie                | ✔️ | ✔️ |
-| coreutils       | GNU Core Utilities                | ❌ | ✔️ |
-| ctop       | Top-like interface for container metrics                | ✔️ | ✔️ |
-| curl       | Command line tool for transferring files with URL syntax                | ✔️ | ✔️ |
-| delta       | Syntax-highlighting pager for git                | ✔️ | ✔️ |
-| docker       | Open source project to pack, ship and run any application as a lightweight container                | ✔️ | ✔️ |
-| docker-compose       | Docker CLI plugin to define and run multi-container applications with Docker                | ✔️ | ✔️ |
-| du-dust       | du, but more intuitive                | ✔️ | ✔️ |
-| duf       | Disk Usage/Free Utility                | ✔️ | ✔️ |
-| entr       | Run arbitrary commands when files change                | ✔️ | ✔️ |
-| eza       | Modern, maintained replacement for ls                | ✔️ | ✔️ |
-| fastfetch       | Actively maintained, feature-rich and performance oriented, neofetch like system information tool                | ✔️ | ✔️ |
-| fd       | Simple, fast and user-friendly alternative to find                | ✔️ | ✔️ |
-| fdupes       | Identifies duplicate files residing within specified directories                | ✔️ | ✔️ |
-| figlet       | Program for making large letters out of ordinary text                | ✔️ | ✔️ |
-| file       | Program that shows the type of files                | ✔️ | ❌ |
-| fontconfig       | Library for font customization and configuration                | ✔️ | ✔️ |
-| fzf       | Command-line fuzzy finder written in Go                | ✔️ | ✔️ |
-| git       | Distributed version control system                | ✔️ | ✔️ |
-| gitlab-ci-local       | Run gitlab pipelines locally as shell executor or docker executor                | ✔️ | ✔️ |
-| gnupg       | Modern release of the GNU Privacy Guard, a GPL OpenPGP implementation                | ✔️ | ✔️ |
-| gping       | Ping, but with a graph                | ✔️ | ✔️ |
-| gtrash       | Trash CLI manager written in Go                | ✔️ | ✔️ |
-| helm-docs       | Tool for automatically generating markdown documentation for Helm charts                | ✔️ | ✔️ |
-| hm-switch       | No description                | ✔️ | ✔️ |
-| home-manager       | A user environment configurator                | ✔️ | ✔️ |
-| httpie       | Command line HTTP client whose goal is to make CLI human-friendly                | ✔️ | ✔️ |
-| jq       | Lightweight and flexible command-line JSON processor                | ✔️ | ✔️ |
-| jrnl       | Command line journal application that stores your journal in a plain text file                | ✔️ | ✔️ |
-| k9s       | Kubernetes CLI To Manage Your Clusters In Style                | ✔️ | ✔️ |
-| kdash       | Simple and fast dashboard for Kubernetes                | ✔️ | ✔️ |
-| kubectx       | Fast way to switch between clusters and namespaces in kubectl                | ✔️ | ✔️ |
-| lazydocker       | Simple terminal UI for both docker and docker-compose                | ✔️ | ✔️ |
-| librsvg       | Small library to render SVG images to Cairo surfaces                | ✔️ | ✔️ |
-| libyaml       | YAML 1.1 parser and emitter written in C                | ✔️ | ✔️ |
-| lsb_release       | Prints certain LSB (Linux Standard Base) and Distribution information                | ✔️ | ❌ |
-| man-db       | Implementation of the standard Unix documentation system accessed using the man command                | ✔️ | ❌ |
-| mise       | Front-end to your dev env                | ✔️ | ✔️ |
-| neovim       | Vim text editor fork focused on extensibility and agility                | ✔️ | ✔️ |
-| nh       | Yet another nix cli helper                | ✔️ | ✔️ |
-| nix-zsh-completions       | ZSH completions for Nix, NixOS, and NixOps                | ✔️ | ✔️ |
-| ouch       | Command-line utility for easily compressing and decompressing files and directories                | ✔️ | ✔️ |
-| procps       | Utilities that give information about processes using the /proc filesystem                | ✔️ | ❌ |
-| pwgen       | Password generator which creates passwords which can be easily memorized by a human                | ✔️ | ✔️ |
-| ripgrep       | Utility that combines the usability of The Silver Searcher with the raw speed of grep                | ✔️ | ✔️ |
-| scc       | Very fast accurate code counter with complexity calculations and COCOMO estimates written in pure Go                | ✔️ | ✔️ |
-| sd       | Intuitive find & replace CLI (sed alternative)                | ✔️ | ✔️ |
-| shared-mime-info       | Database of common MIME types                | ✔️ | ❌ |
-| starship       | Minimal, blazing fast, and extremely customizable prompt for any shell                | ✔️ | ✔️ |
-| theme-pick       | No description                | ✔️ | ✔️ |
-| tldr       | Simplified and community-driven man pages                | ✔️ | ✔️ |
-| tmux       | Terminal multiplexer                | ✔️ | ✔️ |
-| ttygif       | Convert terminal recordings to animated gifs                | ✔️ | ✔️ |
-| util-linux       | Set of system utilities for Linux                | ❌ | ✔️ |
-| vivid       | Generator for LS_COLORS with support for multiple color themes                | ✔️ | ✔️ |
-| wallpaper-pick       | No description                | ✔️ | ✔️ |
-| wget       | Tool for retrieving files using HTTP, HTTPS, and FTP                | ✔️ | ✔️ |
-| yazi       | Blazing fast terminal file manager written in Rust, based on async I/O                | ✔️ | ✔️ |
-| yq-go       | Portable command-line YAML processor                | ✔️ | ✔️ |
-| zoxide       | Fast cd command that learns your habits                | ✔️ | ✔️ |
-| zsh       | Z shell                | ✔️ | ✔️ |
+| Package Name      | Description                                                  | Linux | macOS | Server |
+|-------------------|--------------------------------------------------------------|-------|-------|--------|
+| antidote       | Zsh plugin manager made from the ground up thinking about performance                | ✔️ | ✔️ | ✔️ |
+| asciiquarium       | Enjoy the mysteries of the sea from the safety of your own terminal                | ✔️ | ✔️ | ❌ |
+| bat       | Cat(1) clone with syntax highlighting and Git integration                | ✔️ | ✔️ | ✔️ |
+| btop       | Monitor of resources                | ✔️ | ✔️ | ✔️ |
+| cbonsai       | Grow bonsai trees in your terminal                | ✔️ | ✔️ | ❌ |
+| cmatrix       | Simulates the falling characters theme from The Matrix movie                | ✔️ | ✔️ | ❌ |
+| coreutils       | GNU Core Utilities                | ❌ | ✔️ | ❌ |
+| ctop       | Top-like interface for container metrics                | ✔️ | ✔️ | ❌ |
+| curl       | Command line tool for transferring files with URL syntax                | ✔️ | ✔️ | ❌ |
+| delta       | Syntax-highlighting pager for git                | ✔️ | ✔️ | ✔️ |
+| docker       | Open source project to pack, ship and run any application as a lightweight container                | ✔️ | ✔️ | ❌ |
+| docker-compose       | Docker CLI plugin to define and run multi-container applications with Docker                | ✔️ | ✔️ | ❌ |
+| du-dust       | du, but more intuitive                | ✔️ | ✔️ | ✔️ |
+| duf       | Disk Usage/Free Utility                | ✔️ | ✔️ | ✔️ |
+| entr       | Run arbitrary commands when files change                | ✔️ | ✔️ | ❌ |
+| eza       | Modern, maintained replacement for ls                | ✔️ | ✔️ | ✔️ |
+| fastfetch       | Actively maintained, feature-rich and performance oriented, neofetch like system information tool                | ✔️ | ✔️ | ❌ |
+| fd       | Simple, fast and user-friendly alternative to find                | ✔️ | ✔️ | ✔️ |
+| fdupes       | Identifies duplicate files residing within specified directories                | ✔️ | ✔️ | ❌ |
+| figlet       | Program for making large letters out of ordinary text                | ✔️ | ✔️ | ❌ |
+| file       | Program that shows the type of files                | ✔️ | ❌ | ❌ |
+| fontconfig       | Library for font customization and configuration                | ✔️ | ✔️ | ❌ |
+| fzf       | Command-line fuzzy finder written in Go                | ✔️ | ✔️ | ✔️ |
+| git       | Distributed version control system                | ✔️ | ✔️ | ✔️ |
+| gitlab-ci-local       | Run gitlab pipelines locally as shell executor or docker executor                | ✔️ | ✔️ | ❌ |
+| gnupg       | Modern release of the GNU Privacy Guard, a GPL OpenPGP implementation                | ✔️ | ✔️ | ❌ |
+| gping       | Ping, but with a graph                | ✔️ | ✔️ | ❌ |
+| gtrash       | Trash CLI manager written in Go                | ✔️ | ✔️ | ❌ |
+| helm-docs       | Tool for automatically generating markdown documentation for Helm charts                | ✔️ | ✔️ | ❌ |
+| hm-switch       | No description                | ✔️ | ✔️ | ✔️ |
+| home-manager       | A user environment configurator                | ✔️ | ✔️ | ✔️ |
+| httpie       | Command line HTTP client whose goal is to make CLI human-friendly                | ✔️ | ✔️ | ❌ |
+| jq       | Lightweight and flexible command-line JSON processor                | ✔️ | ✔️ | ✔️ |
+| jrnl       | Command line journal application that stores your journal in a plain text file                | ✔️ | ✔️ | ❌ |
+| k9s       | Kubernetes CLI To Manage Your Clusters In Style                | ✔️ | ✔️ | ❌ |
+| kdash       | Simple and fast dashboard for Kubernetes                | ✔️ | ✔️ | ❌ |
+| kubectx       | Fast way to switch between clusters and namespaces in kubectl                | ✔️ | ✔️ | ❌ |
+| lazydocker       | Simple terminal UI for both docker and docker-compose                | ✔️ | ✔️ | ✔️ |
+| librsvg       | Small library to render SVG images to Cairo surfaces                | ✔️ | ✔️ | ❌ |
+| libyaml       | YAML 1.1 parser and emitter written in C                | ✔️ | ✔️ | ❌ |
+| lsb_release       | Prints certain LSB (Linux Standard Base) and Distribution information                | ✔️ | ❌ | ❌ |
+| man-db       | Implementation of the standard Unix documentation system accessed using the man command                | ✔️ | ❌ | ✔️ |
+| mise       | Front-end to your dev env                | ✔️ | ✔️ | ✔️ |
+| neovim       | Vim text editor fork focused on extensibility and agility                | ✔️ | ✔️ | ❌ |
+| nh       | Yet another nix cli helper                | ✔️ | ✔️ | ✔️ |
+| nix-zsh-completions       | ZSH completions for Nix, NixOS, and NixOps                | ✔️ | ✔️ | ✔️ |
+| ouch       | Command-line utility for easily compressing and decompressing files and directories                | ✔️ | ✔️ | ❌ |
+| procps       | Utilities that give information about processes using the /proc filesystem                | ✔️ | ❌ | ❌ |
+| pwgen       | Password generator which creates passwords which can be easily memorized by a human                | ✔️ | ✔️ | ❌ |
+| ripgrep       | Utility that combines the usability of The Silver Searcher with the raw speed of grep                | ✔️ | ✔️ | ✔️ |
+| scc       | Very fast accurate code counter with complexity calculations and COCOMO estimates written in pure Go                | ✔️ | ✔️ | ❌ |
+| sd       | Intuitive find & replace CLI (sed alternative)                | ✔️ | ✔️ | ❌ |
+| shared-mime-info       | Database of common MIME types                | ✔️ | ❌ | ✔️ |
+| starship       | Minimal, blazing fast, and extremely customizable prompt for any shell                | ✔️ | ✔️ | ✔️ |
+| theme-pick       | No description                | ✔️ | ✔️ | ❌ |
+| tldr       | Simplified and community-driven man pages                | ✔️ | ✔️ | ❌ |
+| tmux       | Terminal multiplexer                | ✔️ | ✔️ | ✔️ |
+| ttygif       | Convert terminal recordings to animated gifs                | ✔️ | ✔️ | ❌ |
+| util-linux       | Set of system utilities for Linux                | ❌ | ✔️ | ❌ |
+| vivid       | Generator for LS_COLORS with support for multiple color themes                | ✔️ | ✔️ | ✔️ |
+| wallpaper-pick       | No description                | ✔️ | ✔️ | ❌ |
+| wget       | Tool for retrieving files using HTTP, HTTPS, and FTP                | ✔️ | ✔️ | ❌ |
+| yazi       | Blazing fast terminal file manager written in Rust, based on async I/O                | ✔️ | ✔️ | ❌ |
+| yq-go       | Portable command-line YAML processor                | ✔️ | ✔️ | ✔️ |
+| zoxide       | Fast cd command that learns your habits                | ✔️ | ✔️ | ✔️ |
+| zsh       | Z shell                | ✔️ | ✔️ | ✔️ |
 
 ---
 
 ### mise Tools
 
-| Package Name      | Description                                                  | Linux | macOS |
-|-------------------|--------------------------------------------------------------|-------|-------|
-| python       | python language                | ✔️ | ✔️ |
-| golang       | Go programming language                | ✔️ | ✔️ |
-| terraform       | Terraform enables you to safely and predictably create, change, and improve infrastructure. It is an open source tool that codifies APIs into declarative configuration files that can be shared amongst team members, treated as code, edited, reviewed, and versioned                | ✔️ | ✔️ |
-| terragrunt       | Terragrunt is a thin wrapper for Terraform that provides extra tools for working with multiple Terraform modules                | ✔️ | ✔️ |
-| opentofu       | OpenTofu lets you declaratively manage your cloud infrastructure                | ✔️ | ✔️ |
-| kubectl       | kubectl cli                | ✔️ | ✔️ |
-| helm       | The Kubernetes Package Manager                | ✔️ | ✔️ |
-| minikube       | Run Kubernetes locally                | ✔️ | ✔️ |
-| awscli       | The AWS Command Line Interface (AWS CLI v2) is a unified tool that provides a consistent interface for interacting with all parts of Amazon Web Services                | ✔️ | ✔️ |
-| packer       | Packer is a tool for creating identical machine images for multiple platforms from a single source configuration                | ✔️ | ✔️ |
-| uv       | An extremely fast Python package installer and resolver, written in Rust                | ✔️ | ✔️ |
-| pipx:poetry       | Python packaging and dependency management made easy                | ✔️ | ✔️ |
-| pre-commit       | A framework for managing and maintaining multi-language pre-commit hooks                | ✔️ | ✔️ |
-| tflint       | A Pluggable Terraform Linter                | ✔️ | ✔️ |
-| act       | Run your GitHub Actions locally                | ✔️ | ✔️ |
-| glab       | gitlab cli                | ✔️ | ✔️ |
-| github:jdx/fnox       | Fort Knox for your secrets                | ✔️ | ✔️ |
-| bitwarden-secrets-manager       | CLI for interacting with the Bitwarden Secrets Manager                | ✔️ | ✔️ |
-| rclone       | "rsync for cloud storage" - Google Drive, S3, Dropbox, Backblaze B2, One Drive, Swift, Hubic, Wasabi, Google Cloud Storage, Yandex Files                | ✔️ | ✔️ |
-| terraform-docs       | Generate documentation from Terraform modules in various output formats                | ✔️ | ✔️ |
+| Package Name      | Description                                                  | Linux | macOS | Server |
+|-------------------|--------------------------------------------------------------|-------|-------|--------|
+| python       | python language                | ✔️ | ✔️ | ❌ |
+| golang       | Go programming language                | ✔️ | ✔️ | ❌ |
+| terraform       | Terraform enables you to safely and predictably create, change, and improve infrastructure. It is an open source tool that codifies APIs into declarative configuration files that can be shared amongst team members, treated as code, edited, reviewed, and versioned                | ✔️ | ✔️ | ❌ |
+| terragrunt       | Terragrunt is a thin wrapper for Terraform that provides extra tools for working with multiple Terraform modules                | ✔️ | ✔️ | ❌ |
+| opentofu       | OpenTofu lets you declaratively manage your cloud infrastructure                | ✔️ | ✔️ | ❌ |
+| kubectl       | kubectl cli                | ✔️ | ✔️ | ❌ |
+| helm       | The Kubernetes Package Manager                | ✔️ | ✔️ | ❌ |
+| minikube       | Run Kubernetes locally                | ✔️ | ✔️ | ❌ |
+| awscli       | The AWS Command Line Interface (AWS CLI v2) is a unified tool that provides a consistent interface for interacting with all parts of Amazon Web Services                | ✔️ | ✔️ | ❌ |
+| packer       | Packer is a tool for creating identical machine images for multiple platforms from a single source configuration                | ✔️ | ✔️ | ❌ |
+| uv       | An extremely fast Python package installer and resolver, written in Rust                | ✔️ | ✔️ | ❌ |
+| pipx:poetry       | Python packaging and dependency management made easy                | ✔️ | ✔️ | ❌ |
+| pre-commit       | A framework for managing and maintaining multi-language pre-commit hooks                | ✔️ | ✔️ | ❌ |
+| tflint       | A Pluggable Terraform Linter                | ✔️ | ✔️ | ❌ |
+| act       | Run your GitHub Actions locally                | ✔️ | ✔️ | ❌ |
+| glab       | gitlab cli                | ✔️ | ✔️ | ❌ |
+| github:jdx/fnox       | Fort Knox for your secrets                | ✔️ | ✔️ | ✔️ |
+| bitwarden-secrets-manager       | CLI for interacting with the Bitwarden Secrets Manager                | ✔️ | ✔️ | ✔️ |
+| rclone       | "rsync for cloud storage" - Google Drive, S3, Dropbox, Backblaze B2, One Drive, Swift, Hubic, Wasabi, Google Cloud Storage, Yandex Files                | ✔️ | ✔️ | ❌ |
+| terraform-docs       | Generate documentation from Terraform modules in various output formats                | ✔️ | ✔️ | ❌ |
 
 ---

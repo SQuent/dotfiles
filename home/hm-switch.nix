@@ -16,10 +16,10 @@
     default = pkgs.writeShellApplication {
       name = "hm-switch";
       runtimeInputs = [ config.programs.nh.package ];
-      # -c: homeConfigurations are keyed by system, not user@host.
+      # -c: homeConfigurations are keyed by system and profile, not user@host.
       text = ''
         exec nh home switch ${lib.escapeShellArg config.dotfiles.path} \
-          -c ${lib.escapeShellArg pkgs.stdenv.hostPlatform.system} \
+          -c ${lib.escapeShellArg config.dotfiles.flakeConfig} \
           --impure "$@"
       '';
     };

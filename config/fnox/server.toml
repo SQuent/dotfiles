@@ -1,0 +1,14 @@
+# Server profile: an allowlist of the global secrets, nothing a server has no use for.
+[daemon]
+enabled = true
+idle_timeout = "8h"
+
+[providers]
+bws = { type = "bitwarden-sm" }
+
+[secrets]
+# Git
+GIT_AUTHOR_NAME     = { provider = "bws", value = "USER_GIT_GITHUB" }
+GIT_AUTHOR_EMAIL    = { provider = "bws", value = "EMAIL_GIT_GITHUB" }
+GIT_COMMITTER_NAME  = { provider = "bws", value = "USER_GIT_GITHUB" }
+GIT_COMMITTER_EMAIL = { provider = "bws", value = "EMAIL_GIT_GITHUB" }

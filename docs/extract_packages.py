@@ -13,10 +13,11 @@ NOISE_PACKAGES = {
     "hm-session-vars.sh",
 }
 
-# system -> which doc column it maps to.
+# homeConfigurations entry -> which doc column it maps to.
 SYSTEMS = {
     "x86_64-linux": "in_linux",
     "aarch64-darwin": "in_mac",
+    "x86_64-linux-server": "in_server",
 }
 
 
@@ -44,12 +45,15 @@ def _mise_registry_description(tool_name):
         return None
 
 
-def extract_mise_tools(mise_global_toml, output_file):
+def extract_mise_tools(mise_global_toml, mise_server_toml, output_file):
     """Read config/mise/global.toml [tools], preferring the description from
     `mise registry` (source of truth) and falling back to [_.descriptions]
-    for tools the registry doesn't know about or has no description for."""
+    for tools the registry doesn't know about or has no description for.
+    config/mise/server.toml gives the server column."""
     with open(mise_global_toml, 'rb') as f:
         config = tomllib.load(f)
+    with open(mise_server_toml, 'rb') as f:
+        server_tools = tomllib.load(f).get('tools', {})
 
     tools = config.get('tools', {})
     descriptions = config.get('_', {}).get('descriptions', {})
@@ -63,6 +67,7 @@ def extract_mise_tools(mise_global_toml, output_file):
             'description': description,
             'in_linux': 'yes',
             'in_mac': 'yes',
+            'in_server': 'yes' if name in server_tools else 'no',
         })
 
     with open(output_file, 'w') as f:
@@ -100,6 +105,7 @@ def extract_nix_packages(flake_dir, output_file):
                 'description': pkg['description'],
                 'in_linux': 'no',
                 'in_mac': 'no',
+                'in_server': 'no',
             })
             if not entry['description'] and pkg['description']:
                 entry['description'] = pkg['description']
@@ -117,7 +123,8 @@ def main():
     extract_nix_packages(base, 'docs/nix_packages.yml')
 
     tool_versions_file = os.path.join(base, 'config', 'mise', 'global.toml')
-    extract_mise_tools(tool_versions_file, 'docs/mise_packages.yml')
+    server_tools_file = os.path.join(base, 'config', 'mise', 'server.toml')
+    extract_mise_tools(tool_versions_file, server_tools_file, 'docs/mise_packages.yml')
 
     print("✅ Packages extracted successfully!")
     print("Generated: docs/nix_packages.yml, docs/mise_packages.yml")

@@ -37,6 +37,11 @@ Most Home Manager setups are tied to specific machine. I wanted this dotfiles to
 It support the OS/arch (`aarch64-darwin` / `x86_64-linux` / `aarch64-linux`).
 So instead of hardcoding who I am and where my home is, the flake figures it out by itself (with --impure).
 
+### Profiles
+
+- **full** (`.#<system>`): every module under `home/`, auto-imported.
+- **server** (`.#<system>-server`, Linux only): the explicit allowlist in [`profiles/server.nix`](profiles/server.nix), for the homelab's Docker servers. A new module never reaches the servers until it is added there. Same for secrets and mise tools: [`config/fnox/server.toml`](config/fnox/server.toml) and [`config/mise/server.toml`](config/mise/server.toml) replace the global ones. No `git/<context>/` trees, no chsh or sudoers change: the login shell and sudo policy stay the machine's.
+
 ---
 
 ## Getting Started
@@ -45,7 +50,7 @@ So instead of hardcoding who I am and where my home is, the flake figures it out
 ```bash
 git clone https://github.com/SQuent/dotfiles.git && cd dotfiles && ./install
 ```
-[`./install`](install)
+[`./install`](install) (`./install --profile server` on a server).
 
 ### Updating
 
@@ -90,7 +95,7 @@ docker run -it dotfiles
 ├── flake.lock         — pinned revisions
 ├── home/              — one module per program (packages + config + aliases colocated),
 │   │                     every file auto-imported by import-tree, no list to maintain
-│   ├── default.nix    — entrypoint: username/homeDirectory + the `dotfiles.path` option
+│   ├── default.nix    — entrypoint: username/homeDirectory + the `dotfiles.path`/`dotfiles.profile` options
 │   ├── dirs.nix       — directories 
 │   ├── hm-switch.nix  — the `hm-switch` binary (rebuild + activate)
 │   ├── home-manager.nix — aliases for driving this flake
@@ -100,6 +105,8 @@ docker run -it dotfiles
 │   ├── dev/
 │   ├── env/
 │   └── theme/
+├── profiles/
+│   └── server.nix     — the server profile: an explicit module allowlist
 ├── wallpapers/ 
 │
 └── config/            — native config files sourced by a home/*.nix module
@@ -182,7 +189,7 @@ load_ssh_keys   # fetches all SSH_* secrets from BWS → ~/.ssh/
 ---
 
 ### Multi-Git Management
-Multiple Git identities (github, gitlab, work, nas), routed via [**fnox**](https://fnox.jdx.dev/) + [**mise**](https://mise.jdx.dev/) directory config. Each `git/<context>/` gets a `fnox.toml` + `mise.toml` from [`home/env/fnox.nix`](home/env/fnox.nix)/[`home/env/mise.nix`](home/env/mise.nix):
+Multiple Git identities (github, gitlab, work, nas), routed via [**fnox**](https://fnox.jdx.dev/) + [**mise**](https://mise.jdx.dev/) directory config. Each `git/<context>/` gets a `fnox.toml` + `mise.toml` from [`home/env/git-contexts.nix`](home/env/git-contexts.nix):
 
 ```
 git
@@ -271,20 +278,20 @@ Dropbox functions (defined in [`config/zsh/functions.zsh`](config/zsh/functions.
 
 ### Nix Packages (`home.packages`, via Home Manager)
 
-| Package Name      | Description                                                  | Linux | macOS |
-|-------------------|--------------------------------------------------------------|-------|-------|
+| Package Name      | Description                                                  | Linux | macOS | Server |
+|-------------------|--------------------------------------------------------------|-------|-------|--------|
 {{- range (datasource "nix_packages").nix_packages }}
-| {{ .name }}       | {{ .description | default "No description" }}                | {{ if eq .in_linux "yes" }}✔️{{ else }}❌{{ end }} | {{ if eq .in_mac "yes" }}✔️{{ else }}❌{{ end }} |
+| {{ .name }}       | {{ .description | default "No description" }}                | {{ if eq .in_linux "yes" }}✔️{{ else }}❌{{ end }} | {{ if eq .in_mac "yes" }}✔️{{ else }}❌{{ end }} | {{ if eq .in_server "yes" }}✔️{{ else }}❌{{ end }} |
 {{- end }}
 
 ---
 
 ### mise Tools
 
-| Package Name      | Description                                                  | Linux | macOS |
-|-------------------|--------------------------------------------------------------|-------|-------|
+| Package Name      | Description                                                  | Linux | macOS | Server |
+|-------------------|--------------------------------------------------------------|-------|-------|--------|
 {{- range (datasource "mise_packages").mise_packages }}
-| {{ .name }}       | {{ .description | default "No description" }}                | {{ if eq .in_linux "yes" }}✔️{{ else }}❌{{ end }} | {{ if eq .in_mac "yes" }}✔️{{ else }}❌{{ end }} |
+| {{ .name }}       | {{ .description | default "No description" }}                | {{ if eq .in_linux "yes" }}✔️{{ else }}❌{{ end }} | {{ if eq .in_mac "yes" }}✔️{{ else }}❌{{ end }} | {{ if eq .in_server "yes" }}✔️{{ else }}❌{{ end }} |
 {{- end }}
 
 ---
