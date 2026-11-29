@@ -19,6 +19,4 @@
     # X11 display — Linux only (matches previous `[[ "$OS" == "linux" ]] && export DISPLAY=:0`)
     DISPLAY = ":0";
   };
-
-  home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 }
