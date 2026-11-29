@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 # Git identity (name/email per github/gitlab/work/nas context) is set
 # dynamically via fnox-exported env vars.
 {
@@ -16,6 +16,11 @@
       rerere.enabled = true;
       merge.conflictStyle = "zdiff3";
       diff.algorithm = "histogram";
+      # Config-based hook (git >= 2.54): runs alongside each repo's own .git/hooks/pre-commit.
+      hook.gitleaks = {
+        event = "pre-commit";
+        command = "${pkgs.gitleaks}/bin/gitleaks git --pre-commit --staged --redact --no-banner --verbose --log-level warn";
+      };
     };
   };
 

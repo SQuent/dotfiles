@@ -202,6 +202,9 @@ git
 #### Pre-commit Auto-Install
 A global mise `cd` hook ([`config/mise/global.toml`](config/mise/global.toml)) runs `pre-commit install` when entering a git repo root or `$HOME`.
 
+#### Global gitleaks Hook
+Every commit, in every repository, runs `gitleaks` on the staged changes and is refused on a finding ([`home/dev/git.nix`](home/dev/git.nix), a git ≥ 2.54 config-based hook that runs alongside each repo's own `pre-commit` hook). A known false positive: `# gitleaks:allow` on the line, or a `.gitleaksignore` in the repo.
+
 ---
 
 ### Version Management with mise
